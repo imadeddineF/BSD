@@ -2,7 +2,7 @@
 
 Groupe 47. Fait en Python 3, sans bibliothèque externe.
 
-- `cryptobox.py` : tout l'outil (TP1 : César, substitution, transposition ; TP2 : Vigenère et casseur)
+- `cryptobox.py` : tout l'outil (TP1 : César, substitution, transposition ; TP2 : Vigenère et casseur ; TP3 : RSA jouet et SHA-256)
 - `test_cryptobox.py` : quelques tests
 - `sujet/` : les textes chiffrés du TP2
 
@@ -120,3 +120,77 @@ Plus c'est petit, plus ça ressemble à du français. On prend le plus petit L q
 - Étape 1 : `LCZILXYU` avec la clé `FAPNSG` donne **GCKVTRTU**
 - Étape 2 (L = 10) : clé **QYIRUEIUPN**
 - Bonus : clé **AFSKYD**, longueur 6
+
+# TP3 - RSA jouet et empreintes SHA-256
+
+## Utilisation
+
+```
+python3 cryptobox.py rsacles 5 11 3                  # n = 55, phi = 40, d = 27
+python3 cryptobox.py rsachiffrer 55 3 9              # 14
+python3 cryptobox.py rsadechiffrer 55 27 14          # 9
+python3 cryptobox.py rsachiffrer 55 3 BSD            # 1 2 27
+python3 cryptobox.py rsacasser 4343 23 "857 3112 2571 2275 3152 3249 2571 1542"
+python3 cryptobox.py sha abc
+python3 cryptobox.py shafichier sujet/bonus.txt
+python3 cryptobox.py comparer fichier1 fichier2      # identiques ou modifies
+python3 cryptobox.py motdepasse 8052c48d...          # force brute AAAA -> ZZZZ
+```
+
+`rsachiffrer` chiffre des nombres si on lui donne des chiffres (`9`, `1 2 3`), sinon les lettres d'un mot (A = 0 ... Z = 25, une lettre = un nombre). `rsadechiffrer` et `rsacasser` affichent les nombres puis le mot.
+
+## Partie A : RSA jouet
+
+Tout est codé à la main, sans `pow(m, e, n)` ni bibliothèque RSA.
+
+- **Clés** (`rsa_cles`) : `n = p × q`, `φ = (p − 1)(q − 1)`. On refuse `n <= 25`, sinon deux lettres pourraient donner le même nombre.
+- **Vérifier e** (`verif_e`) : on essaie k = 2 à e ; si un k divise à la fois e et φ, la clé n'est pas valable (d n'existerait pas).
+- **Trouver d** (`trouver_d`) : on essaie d = 1, 2, 3... jusqu'à `(e × d) mod φ = 1`.
+- **puissance_mod(m, e, n)** : `r = 1`, puis e fois `r = (r × m) mod n`. On réduit modulo n à chaque tour pour que les nombres restent petits (sinon 9^27 aurait déjà 26 chiffres). C'est lent pour un vrai RSA (e et d ont des centaines de chiffres), mais ici d vaut au plus quelques milliers.
+- **Chiffrer** : `c = m^e mod n`. **Déchiffrer** : `m = c^d mod n`. Ça marche parce que `e × d = 1 mod φ`, donc `m^(e×d) = m mod n` (théorème d'Euler).
+
+**Casser RSA** (`rsa_casser`) : avec seulement `(n, e)`, on cherche un diviseur de n en essayant 2, 3, 4... (`factoriser`). Pas besoin d'aller plus loin que √n : si n = p × q avec p ≤ q, alors p ≤ √n. On a alors p, q, donc φ, puis d comme avant. Ici n = 4343 se casse en 42 essais. Un vrai n fait 2048 bits (environ 617 chiffres) : personne ne sait le factoriser, c'est ce qui protège RSA.
+
+## Partie B : empreintes SHA-256
+
+On utilise `hashlib`, la bibliothèque standard de Python.
+
+- **Texte** (`sha_texte`) : le texte est encodé en UTF-8 puis haché. `abc`, le texte vide et `BSD` donnent bien les empreintes de l'énoncé (vérifié dans `test_sha`).
+- **Fichier** (`sha_fichier`) : ouvert en binaire (`"rb"`) et lu par blocs de 64 Ko, pour qu'un gros fichier ne soit pas chargé d'un coup en mémoire.
+- **Comparer** (`fichiers_identiques`) : deux fichiers sont identiques si leurs empreintes sont égales. Changer un seul octet change toute l'empreinte (`abc` et `abd` n'ont rien en commun).
+
+**Bonus, mot de passe** (`trouver_mot_de_passe`) : SHA-256 ne se déchiffre pas, mais on peut tout essayer. On génère AAAA, AAAB... ZZZZ avec `itertools.product`, soit 26⁴ = 456 976 mots, on hache chacun et on garde celui qui a la même empreinte. Tout le parcours prend environ 0,2 s : un mot de passe de 4 lettres ne protège rien.
+
+## Le challenge (groupe 47)
+
+**Flag RSA**, avec la clé privée n = 17869, d = 14077 :
+
+```
+$ python3 cryptobox.py rsadechiffrer 17869 14077 "3125 9151 8206 13913 13323 9151 10919 230"
+5 25 17 13 18 25 24 11
+FZRNSZYL
+```
+
+**Flag casse RSA**, avec seulement la clé publique n = 4343, e = 23 :
+
+```
+$ python3 cryptobox.py rsacasser 4343 23 "857 3112 2571 2275 3152 3249 2571 1542"
+p = 43  q = 101  phi = 4200  d = 3287
+13 4 3 2 23 14 3 7
+NEDCXODH
+```
+
+Vérification : 23 × 3287 = 75601 = 18 × 4200 + 1.
+
+**Bonus, mot de passe** :
+
+```
+$ python3 cryptobox.py motdepasse 8052c48dbe9c171dee9a554ccb7b4cd1abad8052a41eff115f496e82347949b9
+CAPA
+```
+
+## Résultats
+
+- Flag RSA : **BSD{FZRNSZYL}**
+- Flag casse RSA : **BSD{NEDCXODH}**
+- Bonus : **BSD{CAPA}**

@@ -1,3 +1,5 @@
+import hashlib
+import itertools
 import sys
 import unicodedata
 
@@ -147,6 +149,107 @@ def casser_sans_longueur(texte, lmax=10, seuil=150):
     return min(essais, key=lambda e: e[2])[1], essais
 
 
+# ---- TP3 : RSA jouet ----
+
+def puissance_mod(m, e, n):
+    # sans pow(m, e, n) : on multiplie e fois par m, en restant modulo n
+    r = 1
+    for _ in range(e):
+        r = (r * m) % n
+    return r
+
+
+def verif_e(e, phi):
+    # aucun nombre de 2 a e ne doit diviser a la fois e et phi
+    return e >= 2 and all(e % k != 0 or phi % k != 0 for k in range(2, e + 1))
+
+
+def trouver_d(e, phi):
+    # on essaie d = 1, 2, 3... jusqu'a avoir (e * d) mod phi = 1
+    d = 1
+    while (e * d) % phi != 1:
+        d += 1
+    return d
+
+
+def rsa_cles(p, q, e):
+    n = p * q
+    phi = (p - 1) * (q - 1)
+    if n <= 25:
+        raise ValueError("il faut n > 25 (une lettre = un nombre de 0 a 25)")
+    if not verif_e(e, phi):
+        raise ValueError("e et phi ont un diviseur commun")
+    return n, phi, trouver_d(e, phi)
+
+
+def rsa_chiffrer(nombres, e, n):
+    return [puissance_mod(m, e, n) for m in nombres]
+
+
+def rsa_dechiffrer(nombres, d, n):
+    return [puissance_mod(c, d, n) for c in nombres]
+
+
+def mot_en_nombres(mot):
+    return [ord(c) - 65 for c in lettres(mot)]  # A = 0 ... Z = 25
+
+
+def nombres_en_mot(nombres):
+    return "".join(ALPHA[m] if m < 26 else "?" for m in nombres)
+
+
+def factoriser(n):
+    # on essaie 2, 3, 4... ; inutile d'aller au-dela de racine de n
+    p = 2
+    while p * p <= n:
+        if n % p == 0:
+            return p, n // p
+        p += 1
+    raise ValueError("n n'a pas de diviseur : il est premier")
+
+
+def rsa_casser(n, e):
+    # avec seulement (n, e) : on retrouve p et q, puis phi et d
+    p, q = factoriser(n)
+    phi = (p - 1) * (q - 1)
+    if not verif_e(e, phi):
+        raise ValueError("e et phi ont un diviseur commun")
+    return p, q, phi, trouver_d(e, phi)
+
+
+# ---- TP3 : Empreintes SHA-256 ----
+
+def sha_texte(texte):
+    return hashlib.sha256(texte.encode("utf-8")).hexdigest()
+
+
+def sha_fichier(chemin):
+    # lu par blocs, pour ne pas charger un gros fichier d'un coup
+    h = hashlib.sha256()
+    with open(chemin, "rb") as f:
+        for bloc in iter(lambda: f.read(65536), b""):
+            h.update(bloc)
+    return h.hexdigest()
+
+
+def fichiers_identiques(f1, f2):
+    return sha_fichier(f1) == sha_fichier(f2)
+
+
+def trouver_mot_de_passe(empreinte, longueur=4):
+    # force brute : AAAA, AAAB ... ZZZZ (26^4 = 456 976 essais)
+    empreinte = empreinte.strip().lower()
+    for essai in itertools.product(ALPHA, repeat=longueur):
+        mot = "".join(essai)
+        if sha_texte(mot) == empreinte:
+            return mot
+    return None
+
+
+def lire_nombres(texte):
+    return [int(x) for x in texte.replace(",", " ").split()]
+
+
 def lire(arg):
     if arg.startswith("@"):
         with open(arg[1:], encoding="utf-8") as f:
@@ -164,6 +267,14 @@ USAGE = """usage :
   python3 cryptobox.py chiffrer CLE "texte"
   python3 cryptobox.py dechiffrer CLE "texte"
   python3 cryptobox.py casser "texte" [L]
+  python3 cryptobox.py rsacles P Q E
+  python3 cryptobox.py rsachiffrer N E MOT          (ou des nombres : "9" ou "1 2 3")
+  python3 cryptobox.py rsadechiffrer N D "c1 c2 ..."
+  python3 cryptobox.py rsacasser N E "c1 c2 ..."   (cle publique seulement)
+  python3 cryptobox.py sha "texte"
+  python3 cryptobox.py shafichier fichier
+  python3 cryptobox.py comparer fichier1 fichier2
+  python3 cryptobox.py motdepasse EMPREINTE        (4 lettres majuscules)
 (mettre @fichier.txt a la place du texte pour lire un fichier)"""
 
 
@@ -206,6 +317,51 @@ def main():
         print("cle :", cle)
         print()
         print(dechiffrer(texte, cle))
+
+    elif cmd == "rsacles" and len(args) == 4:
+        p, q, e = (int(x) for x in args[1:])
+        n, phi, d = rsa_cles(p, q, e)
+        print("n =", n, " phi =", phi, " d =", d)
+        print("cle publique (n, e) = (%d, %d)   cle privee (n, d) = (%d, %d)" % (n, e, n, d))
+
+    elif cmd == "rsachiffrer" and len(args) >= 4:
+        n, e = int(args[1]), int(args[2])
+        texte = " ".join(args[3:])
+        # que des chiffres : on chiffre ces nombres, sinon les lettres du mot
+        if texte.replace(",", " ").replace(" ", "").isdigit():
+            nombres = lire_nombres(texte)
+        else:
+            nombres = mot_en_nombres(texte)
+        print(*rsa_chiffrer(nombres, e, n))
+
+    elif cmd == "rsadechiffrer" and len(args) >= 4:
+        n, d = int(args[1]), int(args[2])
+        m = rsa_dechiffrer(lire_nombres(" ".join(args[3:])), d, n)
+        print(*m)
+        print(nombres_en_mot(m))
+
+    elif cmd == "rsacasser" and len(args) >= 4:
+        n, e = int(args[1]), int(args[2])
+        p, q, phi, d = rsa_casser(n, e)
+        print("p =", p, " q =", q, " phi =", phi, " d =", d)
+        m = rsa_dechiffrer(lire_nombres(" ".join(args[3:])), d, n)
+        print(*m)
+        print(nombres_en_mot(m))
+
+    elif cmd == "sha":
+        print(sha_texte(" ".join(args[1:])))
+
+    elif cmd == "shafichier" and len(args) == 2:
+        print(sha_fichier(args[1]))
+
+    elif cmd == "comparer" and len(args) == 3:
+        for chemin in args[1:]:
+            print(sha_fichier(chemin), chemin)
+        print("identiques" if fichiers_identiques(args[1], args[2]) else "modifies")
+
+    elif cmd == "motdepasse" and len(args) == 2:
+        mdp = trouver_mot_de_passe(args[1])
+        print(mdp if mdp else "aucun mot de 4 lettres ne donne cette empreinte")
 
     else:
         print(USAGE)
