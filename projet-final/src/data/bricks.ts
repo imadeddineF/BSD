@@ -9,7 +9,7 @@ export type Brick = {
   session: number;
   title: string;
   description: string;
-  status: "current" | "planned";
+  path?: "/classiques";
   icon: ComponentType<IconProps>;
 };
 
@@ -18,28 +18,25 @@ export const bricks: Brick[] = [
     session: 1,
     title: "Chiffrements classiques",
     description: "César et sa force brute, substitution, transposition par colonnes.",
-    status: "current",
+    path: "/classiques",
     icon: ShiftIcon,
   },
   {
     session: 2,
     title: "Vigenère",
     description: "Chiffrer, déchiffrer, puis retrouver la clé grâce aux fréquences des lettres.",
-    status: "planned",
     icon: FrequencyIcon,
   },
   {
     session: 3,
     title: "RSA et SHA-256",
     description: "Fabriquer des clés, casser un petit n, vérifier qu'un fichier n'a pas changé.",
-    status: "planned",
     icon: PadlockIcon,
   },
   {
     session: 4,
     title: "Biométrie",
     description: "Comparer une trace partielle à des empreintes digitales et trouver à qui elle est.",
-    status: "planned",
     icon: FingerprintIcon,
   },
 ];

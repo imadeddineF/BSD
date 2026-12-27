@@ -1,9 +1,10 @@
+import { Link } from "@tanstack/react-router";
 import { ThemeToggle } from "./theme-toggle";
 
 export function Header() {
   return (
     <header className="flex items-center justify-between py-6">
-      <a href="/" className="group flex items-center gap-3 text-xl font-semibold tracking-tight">
+      <Link to="/" className="group flex items-center gap-3 text-xl font-semibold tracking-tight">
         <svg viewBox="0 0 32 32" className="size-9" aria-hidden="true">
           <rect width="32" height="32" rx="8" className="fill-frame" />
           <rect x="6" y="8" width="14" height="6" rx="1.5" className="fill-white/85" />
@@ -17,7 +18,7 @@ export function Header() {
           />
         </svg>
         CryptoBox
-      </a>
+      </Link>
       <ThemeToggle />
     </header>
   );

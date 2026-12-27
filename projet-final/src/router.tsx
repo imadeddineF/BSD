@@ -1,0 +1,31 @@
+import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
+import { ClassicalTool } from "./components/shared/classical-tool";
+import { Layout } from "./components/shared/layout";
+import { HomePage } from "./pages/home-page";
+import { NotFoundPage } from "./pages/not-found-page";
+
+const rootRoute = createRootRoute({ component: Layout, notFoundComponent: NotFoundPage });
+
+const homeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/",
+  component: HomePage,
+});
+
+const classicalRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/classiques",
+  component: ClassicalTool,
+});
+
+export const router = createRouter({
+  routeTree: rootRoute.addChildren([homeRoute, classicalRoute]),
+  defaultPreload: "intent",
+  scrollRestoration: true,
+});
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}
