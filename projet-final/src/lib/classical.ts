@@ -1,12 +1,4 @@
-export const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-export function toLetters(text: string) {
-  return text
-    .replace(/œ/gi, "oe")
-    .normalize("NFD")
-    .toUpperCase()
-    .replace(/[^A-Z]/g, "");
-}
+import { ALPHABET, toLetters } from "./text.ts";
 
 export function caesar(text: string, shift: number) {
   const offset = ((shift % 26) + 26) % 26;

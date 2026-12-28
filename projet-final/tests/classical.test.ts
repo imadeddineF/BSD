@@ -5,11 +5,11 @@ import {
   caesarBruteForce,
   generateSubstitutionKey,
   substitute,
-  toLetters,
   transpose,
   unsubstitute,
   untranspose,
 } from "../src/lib/classical.ts";
+import { toLetters } from "../src/lib/text.ts";
 
 const KEY = "QWERTYUIOPASDFGHJKLZXCVBNM";
 

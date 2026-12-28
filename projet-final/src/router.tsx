@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
 import { ClassicalTool } from "./components/shared/classical-tool";
 import { Layout } from "./components/shared/layout";
+import { VigenereTool } from "./components/shared/vigenere-tool";
 import { HomePage } from "./pages/home-page";
 import { NotFoundPage } from "./pages/not-found-page";
 
@@ -18,8 +19,14 @@ const classicalRoute = createRoute({
   component: ClassicalTool,
 });
 
+const vigenereRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/vigenere",
+  component: VigenereTool,
+});
+
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([homeRoute, classicalRoute]),
+  routeTree: rootRoute.addChildren([homeRoute, classicalRoute, vigenereRoute]),
   defaultPreload: "intent",
   scrollRestoration: true,
 });

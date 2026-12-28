@@ -9,7 +9,7 @@ export type Brick = {
   session: number;
   title: string;
   description: string;
-  path?: "/classiques";
+  path?: "/classiques" | "/vigenere";
   icon: ComponentType<IconProps>;
 };
 
@@ -25,6 +25,7 @@ export const bricks: Brick[] = [
     session: 2,
     title: "Vigenère",
     description: "Chiffrer, déchiffrer, puis retrouver la clé grâce aux fréquences des lettres.",
+    path: "/vigenere",
     icon: FrequencyIcon,
   },
   {
