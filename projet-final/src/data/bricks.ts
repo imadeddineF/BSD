@@ -9,7 +9,7 @@ export type Brick = {
   session: number;
   title: string;
   description: string;
-  path?: "/classiques" | "/vigenere";
+  path?: "/classiques" | "/vigenere" | "/rsa-sha256";
   icon: ComponentType<IconProps>;
 };
 
@@ -32,6 +32,7 @@ export const bricks: Brick[] = [
     session: 3,
     title: "RSA et SHA-256",
     description: "Fabriquer des clés, casser un petit n, vérifier qu'un fichier n'a pas changé.",
+    path: "/rsa-sha256",
     icon: PadlockIcon,
   },
   {

@@ -4,6 +4,7 @@ import { Layout } from "./components/shared/layout";
 import { VigenereTool } from "./components/shared/vigenere-tool";
 import { HomePage } from "./pages/home-page";
 import { NotFoundPage } from "./pages/not-found-page";
+import { RsaHashPage } from "./pages/rsa-hash-page";
 
 const rootRoute = createRootRoute({ component: Layout, notFoundComponent: NotFoundPage });
 
@@ -25,8 +26,14 @@ const vigenereRoute = createRoute({
   component: VigenereTool,
 });
 
+const rsaHashRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/rsa-sha256",
+  component: RsaHashPage,
+});
+
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([homeRoute, classicalRoute, vigenereRoute]),
+  routeTree: rootRoute.addChildren([homeRoute, classicalRoute, vigenereRoute, rsaHashRoute]),
   defaultPreload: "intent",
   scrollRestoration: true,
 });

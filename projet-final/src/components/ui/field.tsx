@@ -20,3 +20,16 @@ export function TextArea({ label, ...props }: ComponentProps<"textarea"> & { lab
     </label>
   );
 }
+
+export function FileField({ label, ...props }: ComponentProps<"input"> & { label: string }) {
+  return (
+    <label className="block font-medium">
+      {label}
+      <input
+        type="file"
+        className={`${controlClass} cursor-pointer file:mr-4 file:cursor-pointer file:rounded-md file:bg-frame file:px-3 file:py-1 file:font-sans file:font-medium file:text-white`}
+        {...props}
+      />
+    </label>
+  );
+}
