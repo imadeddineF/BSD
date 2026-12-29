@@ -9,7 +9,7 @@ export type Brick = {
   session: number;
   title: string;
   description: string;
-  path?: "/classiques" | "/vigenere" | "/rsa-sha256";
+  path: "/classiques" | "/vigenere" | "/rsa-sha256" | "/biometrie";
   icon: ComponentType<IconProps>;
 };
 
@@ -39,6 +39,7 @@ export const bricks: Brick[] = [
     session: 4,
     title: "Biométrie",
     description: "Comparer une trace partielle à des empreintes digitales et trouver à qui elle est.",
+    path: "/biometrie",
     icon: FingerprintIcon,
   },
 ];

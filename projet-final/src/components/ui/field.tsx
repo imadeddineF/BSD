@@ -33,3 +33,20 @@ export function FileField({ label, ...props }: ComponentProps<"input"> & { label
     </label>
   );
 }
+
+export function RangeField({ label, value, ...props }: ComponentProps<"input"> & { label: string }) {
+  return (
+    <label className="block font-medium">
+      <span className="flex justify-between gap-4">
+        {label}
+        <span className="font-mono">{value}</span>
+      </span>
+      <input
+        type="range"
+        className="mt-3 block w-full cursor-pointer accent-accent"
+        value={value}
+        {...props}
+      />
+    </label>
+  );
+}

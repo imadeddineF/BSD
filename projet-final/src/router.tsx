@@ -1,4 +1,5 @@
 import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
+import { BiometricTool } from "./components/shared/biometric-tool";
 import { ClassicalTool } from "./components/shared/classical-tool";
 import { Layout } from "./components/shared/layout";
 import { VigenereTool } from "./components/shared/vigenere-tool";
@@ -32,8 +33,20 @@ const rsaHashRoute = createRoute({
   component: RsaHashPage,
 });
 
+const biometricRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/biometrie",
+  component: BiometricTool,
+});
+
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([homeRoute, classicalRoute, vigenereRoute, rsaHashRoute]),
+  routeTree: rootRoute.addChildren([
+    homeRoute,
+    classicalRoute,
+    vigenereRoute,
+    rsaHashRoute,
+    biometricRoute,
+  ]),
   defaultPreload: "intent",
   scrollRestoration: true,
 });

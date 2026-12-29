@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { decrypt, encrypt, findKey, findKeyLength } from "../src/lib/vigenere.ts";
+import { decrypt, encrypt, findKey, findKeyFromKnownText, findKeyLength } from "../src/lib/vigenere.ts";
 
 const TEXT = `Le chiffre de Vigenère est un système de chiffrement par substitution
 polyalphabétique. Pendant longtemps, on l'a cru incassable, et on le surnommait le chiffre
@@ -31,4 +31,10 @@ test("retrouve la clé sans sa longueur", () => {
     assert.equal(findKeyLength(encrypt(TEXT, key)).best.key, key);
   }
   assert.throws(() => findKeyLength("A"));
+});
+
+test("retrouve la clé avec un morceau de texte connu", () => {
+  const encrypted = encrypt("Bravo, belle enquête ! Le code est cerise.", "PIVOINE");
+  assert.equal(findKeyFromKnownText(encrypted, "le code est"), "PIVOINE");
+  assert.equal(findKeyFromKnownText(encrypted, ""), "");
 });

@@ -69,3 +69,23 @@ export function findKeyLength(text: string) {
     attempts.reduce((a, b) => (b.score < a.score ? b : a));
   return { best, attempts };
 }
+
+// à la bonne position, chiffré - clair donne la clé, qui doit se répéter
+export function findKeyFromKnownText(text: string, knownText: string) {
+  const toShifts = (value: string) => [...toLetters(value)].map((c) => ALPHABET.indexOf(c));
+  const encrypted = toShifts(text);
+  const known = toShifts(knownText);
+  let best = { key: "", score: Infinity };
+
+  for (let start = 0; start + known.length <= encrypted.length; start++) {
+    const shifts = known.map((shift, i) => (encrypted[start + i] - shift + 26) % 26);
+    for (let length = 2; length < known.length; length++) {
+      if (shifts.some((shift, i) => shift !== shifts[i % length])) continue;
+      const offset = length - (start % length);
+      const key = Array.from({ length }, (_, i) => ALPHABET[shifts[(i + offset) % length]]).join("");
+      const score = frenchScore(decrypt(text, key));
+      if (score < best.score) best = { key, score };
+    }
+  }
+  return best.key;
+}
