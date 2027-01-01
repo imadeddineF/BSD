@@ -1,10 +1,12 @@
 # CryptoBox
 
-Groupe 47. Fait en Python 3, sans bibliothèque externe.
+Groupe 47. Fait en Python 3, sans bibliothèque externe (sauf OpenCV pour l'enquête, imposé par l'énoncé).
 
 - `cryptobox.py` : tout l'outil (TP1 : César, substitution, transposition ; TP2 : Vigenère et casseur ; TP3 : RSA jouet et SHA-256)
+- `enquete.py` : l'enquête « L'interro a fuité » (comparaison d'empreintes + Vigenère)
 - `test_cryptobox.py` : quelques tests
-- `sujet/` : les textes chiffrés du TP2
+- `sujet/` : les textes chiffrés (TP2 et message de l'enquête)
+- `empreintes/` : la trace et les empreintes des suspects (`teamXX_CLE.png`)
 
 Tests : `python3 -m unittest`
 
@@ -194,3 +196,81 @@ CAPA
 - Flag RSA : **BSD{FZRNSZYL}**
 - Flag casse RSA : **BSD{NEDCXODH}**
 - Bonus : **BSD{CAPA}**
+
+# Enquête - L'interro a fuité
+
+## Utilisation
+
+```
+pip3 install -r requirements.txt            # OpenCV
+python3 enquete.py                          # scores de tous les suspects, coupable, message déchiffré
+python3 enquete.py annoter team35_ORCHIDEE.png   # bonus : image annotée dans empreintes/
+```
+
+Les suspects sont toutes les images `empreintes/teamXX_CLE.png` : le nom de l'image donne la clé (`team35_ORCHIDEE.png` -> `ORCHIDEE`). On a rassemblé notre carnet (teams 15, 34, 36, 47, 48) et les carnets partagés par les autres teams sur Discord : 25 empreintes.
+
+## Comment ça marche
+
+1. **Score** (`comparer`) : c'est le programme de l'énoncé. On réduit la trace et l'empreinte de moitié, on tourne la trace de -60° à +60° par pas de 3°, on garde seulement le centre de la trace (le fond gris de la clé USB fausserait le score) et on le cherche dans l'empreinte avec `cv2.matchTemplate` (`TM_CCOEFF_NORMED`, score entre -1 et 1). On garde le meilleur score, et en plus l'angle et la position pour l'annotation.
+2. **Décision** : on trie les suspects par score. Seuil utilisé : **0,60**. Si le meilleur dépasse 0,60, c'est le coupable ; on prend le plus haut (pas juste le premier au-dessus du seuil), à cause du faux jumeau. Si personne ne dépasse 0,60, c'est un faux doigt : réponse `INCONNU`.
+3. **Déchiffrement** : la clé du coupable déchiffre `sujet/message.txt` avec le Vigenère du TP2 (`dechiffrer` de `cryptobox.py`).
+
+## Tableau des scores (seuil 0,60)
+
+| Suspect | Score | |
+|---|---|---|
+| Team 35 · ORCHIDEE | **0.691** | **coupable** |
+| Team 15 · MUSCADE | 0.351 | faux jumeau |
+| Team 26 · MYRTILLE | 0.341 | |
+| Team 23 · CERISIER | 0.334 | |
+| Team 48 · TILLEUL | 0.325 | |
+| Team 9 · CANNELLE | 0.324 | |
+| Team 34 · GLYCINE | 0.324 | |
+| Team 10 · LAVANDE | 0.317 | |
+| Team 2 · SAFRAN | 0.313 | |
+| Team 39 · BOULEAU | 0.313 | |
+| Team 20 · POIVRIER | 0.306 | |
+| Team 44 · EBENE | 0.305 | |
+| Team 42 · SEQUOIA | 0.304 | |
+| Team 47 · HETRE (nous) | 0.304 | |
+| Team 24 · NOYER | 0.304 | |
+| Team 22 · PECHER | 0.302 | |
+| Team 5 · MENTHE | 0.301 | |
+| Team 13 · GINGEMBRE | 0.300 | |
+| Team 21 · AMANDE | 0.299 | |
+| Team 51 · CUMIN | 0.296 | |
+| Team 3 · TAMARIN | 0.296 | |
+| Team 38 · ERABLE | 0.293 | |
+| Team 40 · PEUPLIER | 0.287 | |
+| Team 49 · PIMENT | 0.285 | |
+| Team 36 · SAPIN | 0.263 | |
+
+```
+$ python3 enquete.py
+seuil : 0.6
+team35_ORCHIDEE.png    0.691  COUPABLE
+team15_MUSCADE.png     0.351
+...
+coupable : team35_ORCHIDEE.png cle ORCHIDEE
+NON, JE NE VOUS DONNERAI PAS LE VRAI SUJET.
+BELLE ENQUETE QUAND MEME ! LE CODE EST
+FRAISE.
+```
+
+## Le piège rencontré : le faux jumeau
+
+Notre carnet ne contenait pas le coupable : les 5 scores étaient tous sous 0,60 (le meilleur, MUSCADE, à 0,351). Sans les carnets des autres teams, on aurait conclu « faux doigt » et répondu `INCONNU`, ce qui était faux.
+
+Le faux jumeau est **Team 15 · MUSCADE** : à l'œil, son empreinte ressemble beaucoup à celle d'ORCHIDEE (même boucle, même sens des crêtes), et c'est le deuxième score. Mais le score ne regarde pas la forme générale : il compare la trace pixel par pixel, à la bonne position et au bon angle. Les crêtes de MUSCADE ne tombent pas exactement au même endroit, donc le score reste à 0,351, loin du seuil. ORCHIDEE, lui, passe à **0,691** (angle -33°) : c'est le seul au-dessus de 0,60, et l'écart avec le deuxième (0,34) ne laisse aucun doute. Ce n'est pas un faux doigt, puisqu'un suspect dépasse le seuil.
+
+## Empreinte du coupable annotée (bonus)
+
+Le cadre rouge montre où la trace a été prise sur l'empreinte d'ORCHIDEE (position et angle du meilleur score de `matchTemplate`, remis à la taille réelle) :
+
+![Empreinte ORCHIDEE annotée](empreintes/annote_team35_ORCHIDEE.png)
+
+## Résultat
+
+Coupable : **Team 35, clé ORCHIDEE**. Code : **BSD{FRAISE}**
+
+Vérification indépendante : `python3 enquete.py casser` retrouve la même clé sans empreinte, en cherchant « LE CODE EST » dans le chiffré. Mais seule la comparaison d'empreintes prouve que la trace appartient bien à ORCHIDEE.
