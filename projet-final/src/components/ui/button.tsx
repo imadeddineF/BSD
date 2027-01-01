@@ -1,13 +1,15 @@
 import type { ComponentProps } from "react";
 
 const variants = {
-  outline: "border border-line bg-surface hover:border-accent hover:text-accent",
+  primary: "bg-ink text-paper hover:bg-ink/80",
+  outline: "border border-edge hover:border-ink hover:bg-surface",
   ghost: "text-muted hover:text-ink",
 };
 
 const sizes = {
-  md: "h-10 px-4",
-  icon: "size-10",
+  sm: "h-9 px-3 text-sm",
+  md: "h-11 px-5",
+  icon: "size-11",
 };
 
 type ButtonProps = ComponentProps<"button"> & {

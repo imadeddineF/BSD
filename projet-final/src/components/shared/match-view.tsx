@@ -26,7 +26,7 @@ export function MatchView({ traceUrl, print, match }: MatchViewProps) {
         <div className="relative overflow-hidden rounded-lg border border-line">
           <img src={print.url} alt={`Empreinte de ${print.name}`} className="block w-full" />
           <div
-            className="absolute rounded-sm border-3 border-wood ring-2 ring-wood-ink/70"
+            className="absolute rounded-sm border-2 border-white shadow-[0_0_0_100vmax_rgb(0_0_0/0.6)]"
             style={{
               left: `${(match.x / width) * 100}%`,
               top: `${(match.y / height) * 100}%`,

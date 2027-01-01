@@ -9,9 +9,10 @@ import {
   untranspose,
 } from "../../lib/classical";
 import { Button } from "../ui/button";
+import { ErrorMessage } from "../ui/error-message";
 import { TextArea, TextField } from "../ui/field";
 import { Segmented } from "../ui/segmented";
-import { ToolPanel } from "./tool-panel";
+import { InputPane, OutputPane, ToolPanel } from "./tool-panel";
 
 const CIPHERS = { caesar: "César", substitution: "Substitution", transposition: "Transposition" };
 const MODES = { encrypt: "Chiffrer", decrypt: "Déchiffrer" };
@@ -70,51 +71,53 @@ export function ClassicalTool() {
     <ToolPanel
       title="Chiffrements classiques"
       description="Le texte passe en majuscules, sans accents, espaces ni ponctuation."
-      controls={
+      toolbar={
         <>
-          <div className="flex flex-wrap gap-3">
-            <Segmented label="Chiffrement" options={CIPHERS} value={cipher} onChange={changeCipher} />
-            <Segmented<Mode>
-              label="Action"
-              options={(cipher === "caesar" ? CAESAR_MODES : MODES) as Record<Mode, string>}
-              value={mode}
-              onChange={setMode}
-            />
-          </div>
-          <TextArea label="Texte" value={text} onChange={(event) => setText(event.target.value)} />
-          {!isBruteForce && (
-            <TextField
-              label={KEY_LABELS[cipher]}
-              value={keys[cipher]}
-              onChange={(event) => setKey(event.target.value)}
-              aria-invalid={Boolean(error)}
-            />
-          )}
-          {cipher === "substitution" && (
-            <Button onClick={() => setKey(generateSubstitutionKey())}>Générer une clé</Button>
-          )}
+          <Segmented label="Chiffrement" options={CIPHERS} value={cipher} onChange={changeCipher} />
+          <Segmented<Mode>
+            label="Action"
+            options={(cipher === "caesar" ? CAESAR_MODES : MODES) as Record<Mode, string>}
+            value={mode}
+            onChange={setMode}
+          />
         </>
       }
     >
-      <h2 className="font-medium">{isBruteForce ? "Les 25 décalages possibles" : "Résultat"}</h2>
+      <InputPane>
+        <TextArea label="Texte" value={text} onChange={(event) => setText(event.target.value)} />
+        {!isBruteForce && (
+          <TextField
+            label={KEY_LABELS[cipher]}
+            value={keys[cipher]}
+            onChange={(event) => setKey(event.target.value)}
+            aria-invalid={Boolean(error)}
+          />
+        )}
+        {cipher === "substitution" && (
+          <Button onClick={() => setKey(generateSubstitutionKey())}>Générer une clé</Button>
+        )}
+      </InputPane>
+
       {isBruteForce ? (
-        <ol className="mt-4 max-h-96 overflow-y-auto font-mono text-sm" tabIndex={0}>
-          {caesarBruteForce(text).map((attempt) => (
-            <li key={attempt.shift} className="flex gap-4 border-b border-line py-2">
-              <span className="w-6 shrink-0 text-right text-muted">{attempt.shift}</span>
-              <span className="min-w-0 break-all">{attempt.text}</span>
-            </li>
-          ))}
-        </ol>
+        <OutputPane title="Les 25 décalages possibles">
+          <ol className="max-h-96 overflow-y-auto font-mono text-sm" tabIndex={0}>
+            {caesarBruteForce(text).map((attempt) => (
+              <li key={attempt.shift} className="flex gap-4 border-b border-line py-2">
+                <span className="w-6 shrink-0 text-right text-muted">{attempt.shift}</span>
+                <span className="min-w-0 break-all">{attempt.text}</span>
+              </li>
+            ))}
+          </ol>
+        </OutputPane>
       ) : (
-        <>
-          <output className="mt-4 block font-mono text-xl leading-relaxed break-all">
-            {error ? <span className="font-sans text-base">{error}</span> : output || "—"}
+        <OutputPane title="Résultat" copyText={output}>
+          <output className="block font-mono text-2xl leading-relaxed break-all">
+            {error ? <ErrorMessage>{error}</ErrorMessage> : output || "—"}
           </output>
-          <Button className="mt-6" disabled={!output} onClick={() => setText(output)}>
+          <Button disabled={!output} onClick={() => setText(output)}>
             Reprendre comme texte
           </Button>
-        </>
+        </OutputPane>
       )}
     </ToolPanel>
   );

@@ -3,10 +3,10 @@ import { Header } from "./header";
 
 export function Layout() {
   return (
-    <div className="min-h-dvh overflow-x-clip">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+    <div className="overflow-x-clip">
+      <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 sm:px-8">
         <Header />
-        <main className="pt-12 pb-24 sm:pt-20">
+        <main className="flex-1 pt-8 pb-24 sm:pt-16">
           <Outlet />
         </main>
         <footer className="border-t border-line py-8 text-sm text-muted">

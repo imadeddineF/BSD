@@ -1,9 +1,11 @@
 import { useState, type ChangeEvent } from "react";
 import { findPassword, hashText, sha256 } from "../../lib/sha256";
 import { Button } from "../ui/button";
+import { CopyButton } from "../ui/copy-button";
+import { ErrorMessage } from "../ui/error-message";
 import { FileField, TextArea, TextField } from "../ui/field";
 import { Segmented } from "../ui/segmented";
-import { ToolPanel } from "./tool-panel";
+import { InputPane, OutputPane, ToolPanel } from "./tool-panel";
 
 const MODES = { text: "Texte", files: "Fichiers", password: "Mot de passe" };
 const MAX_FILE_SIZE = 100_000_000;
@@ -13,16 +15,16 @@ type HashedFile = { name: string; hash: string };
 
 function TextHash() {
   const [text, setText] = useState("abc");
+  const hash = hashText(text);
 
   return (
     <>
-      <TextArea label="Texte" value={text} onChange={(event) => setText(event.target.value)} />
-      <div>
-        <h3 className="font-medium">Empreinte</h3>
-        <output className="mt-2 block font-mono text-lg leading-relaxed break-all text-accent">
-          {hashText(text)}
-        </output>
-      </div>
+      <InputPane>
+        <TextArea label="Texte" value={text} onChange={(event) => setText(event.target.value)} />
+      </InputPane>
+      <OutputPane title="Empreinte" heading="h3" copyText={hash}>
+        <output className="block font-mono text-xl leading-relaxed break-all">{hash}</output>
+      </OutputPane>
     </>
   );
 }
@@ -52,29 +54,37 @@ function FileHash() {
 
   return (
     <>
-      <div className="grid gap-6 md:grid-cols-2">
+      <InputPane>
         <FileField label="Fichier" onChange={(event) => readFile(event, setFirst)} />
         <FileField
           label="À comparer avec (facultatif)"
           onChange={(event) => readFile(event, setSecond)}
         />
-      </div>
-      <div className="space-y-4" aria-live="polite">
-        {error && <p>{error}</p>}
-        {files.map((file, index) => (
-          <div key={index}>
-            <h3 className="font-medium break-all">{file.name}</h3>
-            <p className="mt-1 font-mono break-all text-accent">{file.hash}</p>
-          </div>
-        ))}
-        {first && second && (
-          <p className="text-xl font-semibold">
-            {first.hash === second.hash
-              ? "Les deux fichiers sont identiques."
-              : "Les deux fichiers sont différents."}
-          </p>
-        )}
-      </div>
+      </InputPane>
+      <OutputPane title="Empreinte" heading="h3">
+        <div className="space-y-6" aria-live="polite">
+          {error && <ErrorMessage>{error}</ErrorMessage>}
+          {!error && files.length === 0 && (
+            <p className="text-muted">Choisissez un fichier pour voir son empreinte.</p>
+          )}
+          {first && second && (
+            <p className="text-2xl font-semibold tracking-tight">
+              {first.hash === second.hash
+                ? "Les deux fichiers sont identiques."
+                : "Les deux fichiers sont différents."}
+            </p>
+          )}
+          {files.map((file, index) => (
+            <div key={index}>
+              <div className="flex items-center justify-between gap-4">
+                <h4 className="min-w-0 font-medium break-all">{file.name}</h4>
+                <CopyButton text={file.hash} />
+              </div>
+              <p className="mt-1 font-mono break-all">{file.hash}</p>
+            </div>
+          ))}
+        </div>
+      </OutputPane>
     </>
   );
 }
@@ -97,26 +107,30 @@ function PasswordSearch() {
 
   return (
     <>
-      <div>
-        <TextField
-          label="Empreinte SHA-256"
-          value={hash}
-          disabled={Boolean(progress)}
-          onChange={(event) => {
-            setHash(event.target.value);
-            setResult("");
-          }}
-        />
-        <p className="mt-2 text-sm text-muted">
-          On essaie tous les mots de AAAA à ZZZZ, soit 456 976 empreintes.
-        </p>
-      </div>
-      <Button onClick={search} disabled={Boolean(progress)}>
-        Chercher le mot de passe
-      </Button>
-      <output className="block min-h-9 text-xl font-semibold">
-        {progress ? `Essai des mots en ${progress}…` : result}
-      </output>
+      <InputPane>
+        <div>
+          <TextField
+            label="Empreinte SHA-256"
+            value={hash}
+            disabled={Boolean(progress)}
+            onChange={(event) => {
+              setHash(event.target.value);
+              setResult("");
+            }}
+          />
+          <p className="mt-2 text-sm text-muted">
+            On essaie tous les mots de AAAA à ZZZZ, soit 456 976 empreintes.
+          </p>
+        </div>
+        <Button variant="primary" onClick={search} disabled={Boolean(progress)}>
+          Chercher le mot de passe
+        </Button>
+      </InputPane>
+      <OutputPane title="Mot de passe" heading="h3">
+        <output className="block text-2xl font-semibold tracking-tight">
+          {progress ? `Essai des mots en ${progress}…` : result || "—"}
+        </output>
+      </OutputPane>
     </>
   );
 }
@@ -132,12 +146,11 @@ export function HashTool() {
       heading="h2"
       title="Empreintes SHA-256"
       description="Changer un seul caractère change toute l'empreinte. Les fichiers restent dans votre navigateur."
-      controls={
-        <>
-          <Segmented label="Donnée à hacher" options={MODES} value={mode} onChange={setMode} />
-          <Panel />
-        </>
+      toolbar={
+        <Segmented label="Donnée à hacher" options={MODES} value={mode} onChange={setMode} />
       }
-    />
+    >
+      <Panel />
+    </ToolPanel>
   );
 }

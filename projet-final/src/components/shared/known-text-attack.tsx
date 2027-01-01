@@ -22,7 +22,7 @@ export function KnownTextAttack({ message }: { message: string }) {
       <output className="block">
         {key ? (
           <>
-            Clé probable : <strong className="font-mono text-accent">{key}</strong>
+            Clé probable : <strong className="font-mono">{key}</strong>
             <span className="mt-2 block font-mono wrap-anywhere">{decrypt(message, key)}</span>
           </>
         ) : (

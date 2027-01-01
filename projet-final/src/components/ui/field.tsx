@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 const controlClass =
-  "mt-2 block w-full rounded-lg border border-line bg-paper px-4 py-3 font-mono text-base transition-colors hover:border-accent sm:text-sm";
+  "mt-2 block w-full rounded-lg border border-edge bg-surface px-4 py-3 font-mono text-base transition-colors hover:border-ink aria-invalid:border-2 aria-invalid:border-ink sm:text-sm";
 
 export function TextField({ label, ...props }: ComponentProps<"input"> & { label: string }) {
   return (
@@ -27,7 +27,7 @@ export function FileField({ label, ...props }: ComponentProps<"input"> & { label
       {label}
       <input
         type="file"
-        className={`${controlClass} cursor-pointer file:mr-4 file:cursor-pointer file:rounded-md file:bg-frame file:px-3 file:py-1 file:font-sans file:font-medium file:text-white`}
+        className={`${controlClass} cursor-pointer border-dashed file:mr-4 file:cursor-pointer file:rounded-md file:bg-ink file:px-3 file:py-1 file:font-sans file:font-medium file:text-paper`}
         {...props}
       />
     </label>
@@ -43,7 +43,7 @@ export function RangeField({ label, value, ...props }: ComponentProps<"input"> &
       </span>
       <input
         type="range"
-        className="mt-3 block w-full cursor-pointer accent-accent"
+        className="mt-3 block w-full cursor-pointer accent-ink"
         value={value}
         {...props}
       />

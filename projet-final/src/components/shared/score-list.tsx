@@ -19,7 +19,7 @@ export function ScoreList({ suspects, threshold, selectedId, onSelect }: ScoreLi
             disabled={!match}
             aria-pressed={id === selectedId}
             onClick={() => onSelect(id)}
-            className="block w-full cursor-pointer rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-paper disabled:cursor-default disabled:hover:bg-transparent aria-pressed:bg-paper"
+            className="block w-full cursor-pointer rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-surface disabled:cursor-default disabled:hover:bg-transparent aria-pressed:bg-surface"
           >
             <span className="flex justify-between gap-4">
               <span className="min-w-0 truncate font-medium">{name}</span>
@@ -27,11 +27,11 @@ export function ScoreList({ suspects, threshold, selectedId, onSelect }: ScoreLi
             </span>
             <span className="relative mt-2 block h-2 rounded-full bg-line">
               <span
-                className={`block h-full rounded-full transition-[width] duration-500 ease-glide ${match && match.score > threshold ? "bg-wood" : "bg-accent"}`}
+                className={`block h-full rounded-full transition-[width] duration-500 ease-glide ${match && match.score > threshold ? "bg-ink" : "bg-edge"}`}
                 style={{ width: `${Math.max(0, match?.score ?? 0) * 100}%` }}
               />
               <span
-                className="absolute -inset-y-1 w-0.5 bg-ink"
+                className="absolute -inset-y-1 w-0.5 bg-ink ring-2 ring-paper"
                 style={{ left: `${threshold * 100}%` }}
               />
             </span>

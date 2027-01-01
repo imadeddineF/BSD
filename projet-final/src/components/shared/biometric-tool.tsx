@@ -9,11 +9,13 @@ import { parseFileName, type Match } from "../../lib/fingerprint";
 import { loadPicture, type Picture } from "../../lib/load-picture";
 import { decrypt } from "../../lib/vigenere";
 import { Button } from "../ui/button";
+import { ErrorMessage } from "../ui/error-message";
 import { FileField, RangeField, TextArea } from "../ui/field";
 import { KnownTextAttack } from "./known-text-attack";
 import { MatchView } from "./match-view";
+import { PictureStrip } from "./picture-strip";
 import { ScoreList } from "./score-list";
-import { ToolPanel } from "./tool-panel";
+import { InputPane, OutputPane, ToolPanel } from "./tool-panel";
 
 export function BiometricTool() {
   const [trace, setTrace] = useState<Picture | null>(null);
@@ -111,60 +113,66 @@ export function BiometricTool() {
     <ToolPanel
       title="Biométrie"
       description="On fait glisser le centre de la trace sur chaque empreinte, à plusieurs angles, et on garde le meilleur score de ressemblance. Les images restent dans votre navigateur."
-      controls={
+      toolbar={
         <>
-          <div>
-            <p className="font-medium">Essayer avec</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {fingerprintExamples.map((example) => (
-                <Button key={example.label} onClick={() => loadExample(example)}>
-                  {example.label}
-                </Button>
-              ))}
-            </div>
-          </div>
+          <p className="font-medium">Essayer avec</p>
+          {fingerprintExamples.map((example) => (
+            <Button key={example.label} onClick={() => loadExample(example)}>
+              {example.label}
+            </Button>
+          ))}
+        </>
+      }
+    >
+      <InputPane>
+        <div>
           <FileField
             key={`trace-${exampleCount}`}
             label="Trace relevée"
             accept="image/*"
             onChange={(event) => loadTrace(event.target.files)}
           />
-          <div>
-            <FileField
-              key={`prints-${exampleCount}`}
-              label="Empreintes des suspects"
-              accept="image/*"
-              multiple
-              onChange={(event) => loadPrints(event.target.files)}
-            />
-            <p className="mt-2 text-sm text-muted">
-              Même échelle que la trace, 800 pixels maximum. La clé est lue dans le nom du fichier,
-              par exemple team47_HETRE.png.
-            </p>
-          </div>
-          <TextArea
-            label="Message chiffré avec Vigenère (facultatif)"
-            value={message}
-            onChange={(event) => setMessage(event.target.value)}
+          {trace && <PictureStrip pictures={[trace]} />}
+        </div>
+        <div>
+          <FileField
+            key={`prints-${exampleCount}`}
+            label="Empreintes des suspects"
+            accept="image/*"
+            multiple
+            onChange={(event) => loadPrints(event.target.files)}
           />
-          <RangeField
-            label="Seuil d'acceptation"
-            min="0.3"
-            max="0.9"
-            step="0.05"
-            value={threshold.toFixed(2)}
-            onChange={(event) => setThreshold(Number(event.target.value))}
-          />
-          <Button onClick={compare} disabled={!trace || prints.length === 0 || isRunning}>
-            {isRunning ? "Comparaison en cours…" : "Comparer les empreintes"}
-          </Button>
-        </>
-      }
-    >
-      <h2 className="font-medium">Résultat</h2>
-      <div className="mt-4 space-y-6">
+          {prints.length > 0 && <PictureStrip pictures={prints} />}
+          <p className="mt-2 text-sm text-muted">
+            Même échelle que la trace, 800 pixels maximum. La clé est lue dans le nom du fichier,
+            par exemple team47_HETRE.png.
+          </p>
+        </div>
+        <TextArea
+          label="Message chiffré avec Vigenère (facultatif)"
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+        />
+        <RangeField
+          label="Seuil d'acceptation"
+          min="0.3"
+          max="0.9"
+          step="0.05"
+          value={threshold.toFixed(2)}
+          onChange={(event) => setThreshold(Number(event.target.value))}
+        />
+        <Button
+          variant="primary"
+          onClick={compare}
+          disabled={!trace || prints.length === 0 || isRunning}
+        >
+          {isRunning ? "Comparaison en cours…" : "Comparer les empreintes"}
+        </Button>
+      </InputPane>
+
+      <OutputPane title="Résultat">
         <div aria-live="polite">
-          {error && <p>{error}</p>}
+          {error && <ErrorMessage>{error}</ErrorMessage>}
           {!error && !trace && prints.length === 0 && (
             <p className="text-muted">Choisissez une trace et des empreintes, ou un exemple.</p>
           )}
@@ -177,10 +185,10 @@ export function BiometricTool() {
           )}
           {isFinished && (
             <>
-              <p className="text-2xl font-semibold tracking-tight">
+              <p className="text-4xl font-semibold tracking-tight">
                 {culprit ? `C'est ${culprit.name}` : "Inconnu"}
               </p>
-              <p className="mt-1 text-muted">
+              <p className="mt-2 text-muted">
                 {culprit
                   ? `Son score dépasse le seuil de ${threshold.toFixed(2)}.`
                   : `Aucun score ne dépasse ${threshold.toFixed(2)} : le doigt n'est pas dans la liste.`}
@@ -191,10 +199,10 @@ export function BiometricTool() {
 
         {culprit && message.trim() && (
           <div>
-            <h3 className="font-medium">
+            <h3 className="text-muted">
               {culprit.key ? `Message avec la clé ${culprit.key}` : "Message"}
             </h3>
-            <p className="mt-2 font-mono wrap-anywhere text-accent">
+            <p className="mt-2 font-mono text-lg leading-relaxed wrap-anywhere">
               {culprit.key
                 ? decrypt(message, culprit.key)
                 : "Le nom du fichier ne contient pas de clé."}
@@ -216,7 +224,7 @@ export function BiometricTool() {
         )}
 
         {isFinished && !culprit && message.trim() && <KnownTextAttack message={message} />}
-      </div>
+      </OutputPane>
     </ToolPanel>
   );
 }
