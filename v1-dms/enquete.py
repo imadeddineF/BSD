@@ -11,8 +11,15 @@ MESSAGE = os.path.join(ICI, "sujet", "message.txt")
 SEUIL = 0.60
 
 
+def chemin(nom):
+    # chaque team a son dossier : team35_ORCHIDEE.png est dans empreintes/team35/
+    if nom.startswith("team"):
+        return os.path.join(DOSSIER, nom.split("_")[0], nom)
+    return os.path.join(DOSSIER, nom)
+
+
 def lire(nom):
-    img = cv2.imread(os.path.join(DOSSIER, nom), 0)  # niveaux de gris
+    img = cv2.imread(chemin(nom), 0)  # niveaux de gris
     if img is None:
         sys.exit("image introuvable : " + nom)
     return img
@@ -37,7 +44,9 @@ def comparer(trace, empreinte):
 
 def suspects():
     # une image par team : team15_MUSCADE.png -> cle MUSCADE
-    noms = sorted(f for f in os.listdir(DOSSIER) if f.startswith("team") and f.endswith(".png"))
+    noms = sorted(f for d in os.listdir(DOSSIER) if os.path.isdir(os.path.join(DOSSIER, d))
+                  for f in os.listdir(os.path.join(DOSSIER, d))
+                  if f.startswith(d + "_") and f.endswith(".png"))
     if not noms:
         sys.exit("aucune empreinte teamXX_CLE.png dans " + DOSSIER)
     return noms
@@ -78,7 +87,7 @@ def annoter(nom):
     cv2.rectangle(img, (2 * x, 2 * y), (2 * x + cote, 2 * y + cote), (0, 0, 255), 3)
     cv2.putText(img, f"score {score:.3f}, angle {angle}", (10, 30),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
-    sortie = os.path.join(DOSSIER, "annote_" + nom)
+    sortie = os.path.join(os.path.dirname(chemin(nom)), "annote_" + nom)
     cv2.imwrite(sortie, img)
     print(sortie)
 

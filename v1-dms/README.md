@@ -6,7 +6,7 @@ Groupe 47. Fait en Python 3, sans bibliothèque externe (sauf OpenCV pour l'enqu
 - `enquete.py` : l'enquête « L'interro a fuité » (comparaison d'empreintes + Vigenère)
 - `test_cryptobox.py` : quelques tests
 - `sujet/` : les textes chiffrés (TP2 et message de l'enquête)
-- `empreintes/` : la trace et les empreintes des suspects (`teamXX_CLE.png`)
+- `empreintes/` : la trace (`trace.png`) et un dossier par team (`team35/team35_ORCHIDEE.png`)
 
 Tests : `python3 -m unittest`
 
@@ -204,10 +204,10 @@ CAPA
 ```
 pip3 install -r requirements.txt            # OpenCV
 python3 enquete.py                          # scores de tous les suspects, coupable, message déchiffré
-python3 enquete.py annoter team35_ORCHIDEE.png   # bonus : image annotée dans empreintes/
+python3 enquete.py annoter team35_ORCHIDEE.png   # bonus : image annotée dans empreintes/team35/
 ```
 
-Les suspects sont toutes les images `empreintes/teamXX_CLE.png` : le nom de l'image donne la clé (`team35_ORCHIDEE.png` -> `ORCHIDEE`). On a rassemblé notre carnet (teams 15, 34, 36, 47, 48) et les carnets partagés par les autres teams sur Discord : 25 empreintes.
+Les suspects sont les images `empreintes/teamXX/teamXX_CLE.png` (un dossier par team) : le nom de l'image donne la clé (`team35_ORCHIDEE.png` -> `ORCHIDEE`). On a rassemblé notre carnet (teams 15, 34, 36, 47, 48) et les carnets partagés par les autres teams sur Discord : 25 empreintes.
 
 ## Comment ça marche
 
@@ -267,7 +267,7 @@ Le faux jumeau est **Team 15 · MUSCADE** : à l'œil, son empreinte ressemble b
 
 Le cadre rouge montre où la trace a été prise sur l'empreinte d'ORCHIDEE (position et angle du meilleur score de `matchTemplate`, remis à la taille réelle) :
 
-![Empreinte ORCHIDEE annotée](empreintes/annote_team35_ORCHIDEE.png)
+![Empreinte ORCHIDEE annotée](empreintes/team35/annote_team35_ORCHIDEE.png)
 
 ## Résultat
 
